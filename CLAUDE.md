@@ -23,14 +23,20 @@ Requires `ALPHAVANTAGE_API_KEY` in `.env.local` for stock price fetching. Withou
 
 ## Architecture
 
-This is a **Next.js 16 App Router** app (not Pages Router). All data access goes through **Next.js Server Actions** (`lib/actions.ts`) — there are no API routes. Server Actions call Drizzle ORM which queries a local **SQLite file** (`sqlite.db` at the project root).
+This is a **Next.js 16 App Router** app (not Pages Router). All data access goes through **Next.js Server Actions** (`lib/actions.ts`) — there are no API routes. Server Actions call Drizzle ORM which queries a local **SQLite file** (`sqlite.db` at the project root) via `better-sqlite3` (synchronous driver).
+
+The `@/` path alias resolves to the project root.
 
 **Data flow:**
-- Pages (`app/**/page.tsx`) are async Server Components that call actions directly and pass results to Client Components.
+- Pages (`app/**/page.tsx`) are async Server Components that call actions directly and pass results to Client Components. Every page exports `export const dynamic = 'force-dynamic'` — add this to any new page.
 - Client Components (`'use client'`) call Server Actions for mutations (add/update/delete) and use `toast` (Sonner) for feedback.
 - `revalidatePath` is called in every mutating action to invalidate both `/` and the relevant sub-route.
 
-**Money representation:** amounts are stored as **integer cents** in the DB (`amount * 100`). All actions divide by 100 on read. Always use `Math.round(value * 100)` on write.
+**Money representation:** all monetary values are stored as **integer cents (PLN)** in the DB. All actions divide by 100 on read; always use `Math.round(value * 100)` on write. Exception: `stocks.shares` is a `real` float (not cents) — only `stocks.lastPrice` is integer cents.
+
+**Net worth cash** is calculated by summing *all* transactions ever (income minus expense), not filtered by month.
+
+**Transaction categories** are a hardcoded list in `components/transaction-form.tsx` (`CATEGORIES` const) — not stored in the DB or schema.
 
 **Pages:**
 - `/` — Dashboard: net worth summary, monthly income/expense/net, spending by category chart, recurring expenses
@@ -45,4 +51,4 @@ This is a **Next.js 16 App Router** app (not Pages Router). All data access goes
 
 ## UI
 
-Styling uses **Tailwind CSS v4** with **shadcn/ui** components. Add new shadcn components via `npx shadcn add <component>`. Charts use **Recharts**.
+Styling uses **Tailwind CSS v4** with **shadcn/ui** components. Add new shadcn components via `npx shadcn add <component>`. Charts use **Recharts**. Dark mode is provided by `next-themes` via `ThemeProvider` in `app/layout.tsx`.

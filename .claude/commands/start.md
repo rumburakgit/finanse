@@ -1,0 +1,1 @@
+przeczytaj claude.md i opisz mi krótko o co to za projekt, jak się go uruchamia.
