@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c \"import sys,json,datetime; d=json.load(sys.stdin); print(f\\\"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] {d['tool_name']}: {d['tool_input'].get('file_path','unknown')}\\\")\" >> /home/laptopai/Desktop/finanse/.claude/changes.log 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}

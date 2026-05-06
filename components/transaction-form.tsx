@@ -16,6 +16,7 @@ const CATEGORIES = [
   'Transport',
   'Entertainment',
   'Shopping',
+  'IT',
   'Other',
 ]
 
